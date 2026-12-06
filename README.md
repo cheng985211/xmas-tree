@@ -4,6 +4,14 @@
 
 改造自两个开源项目的能力取舍：3D 粒子树与辉光后处理来自 `Timo8848/gesture-Christmas_tree-3d_with_photo`（Three.js r160 + InstancedMesh + UnrealBloom），页面结构与资源组织参考 `wangxj26/starlit-christmas-tree`。原仓库的 4 套风格是 4 份互相复制的 HTML，本项目把它合并成「一份代码 + 数据驱动主题」，避免复制十份互相打架的页面。手势识别（MediaPipe）被移除：表白页不需要它，模型体积大、还要摄像头权限。
 
+## 在线地址
+
+- 成品页（发给对方看的）：<https://cheng985211.github.io/xmas-tree/>
+- 编辑器（电脑 / 手机都能改）：<https://cheng985211.github.io/xmas-tree/editor.html>
+- 仓库：<https://github.com/cheng985211/xmas-tree>
+
+GitHub Pages 走 `main` 分支根目录，`.nojekyll` 已就位，仓库里改了文件 1 分钟左右自动生效。
+
 ## 预览
 
 桌面（鎏金奢华）：

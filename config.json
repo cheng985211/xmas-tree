@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "orderId": "demo-001",
+    "siteTitle": "Merry Christmas",
+    "description": "今年也想和你一起看雪。",
+    "allowThemeSwitch": true
+  },
+  "theme": "gold",
+  "couple": {
+    "names": ["小明", "小红"],
+    "to": "亲爱的你",
+    "message": "今年也想和你一起看雪。谢谢你把我最普通的日子，都过成了节日。",
+    "signature": "爱你的小明",
+    "date": "2026-12-25"
+  },
+  "photos": {
+    "hero": "assets/photos/hero.webp",
+    "gallery": [
+      "assets/photos/01.webp",
+      "assets/photos/02.webp",
+      "assets/photos/03.webp",
+      "assets/photos/04.webp"
+    ],
+    "surprise": [
+      "assets/photos/surprise-01.webp",
+      "assets/photos/surprise-02.webp"
+    ]
+  },
+  "music": {
+    "src": "assets/music/bgm.mp3",
+    "title": "Christmas Bells",
+    "autoplay": false,
+    "volume": 0.7
+  },
+  "countdown": {
+    "target": "2026-12-25T00:00:00+08:00",
+    "title": "距离圣诞还有",
+    "enabled": true
+  },
+  "effects": {
+    "snow": { "enabled": true, "intensity": 0.6 },
+    "particles": { "enabled": true, "type": "firework", "color": "#ffd27a", "density": 46 }
+  },
+  "surprise": {
+    "enabled": true,
+    "trigger": "gift",
+    "title": "给你的惊喜",
+    "note": "点开这些照片，都是我想留住的瞬间。",
+    "foot": "Merry Christmas · 2026"
+  }
+}

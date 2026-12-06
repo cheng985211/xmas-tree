@@ -1,0 +1,15 @@
+{
+  "name": "xmas-tree-love-page",
+  "version": "1.0.0",
+  "private": true,
+  "description": "可定制的 3D 圣诞树表白页：1 个渲染引擎 + 10 套主题，配置驱动，纯静态，带可视化编辑器与单页导出",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "serve": "node serve.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

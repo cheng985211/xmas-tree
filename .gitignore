@@ -1,0 +1,18 @@
+# macOS / Windows 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.log
+
+# 临时目录：参考仓库、自测截图、打包产物
+_ref/
+_scratch/
+dist/
+*.zip
+
+# 依赖（本项目零依赖，仅防手滑）
+node_modules/

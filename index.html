@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<meta name="description" content="一棵为你点亮的圣诞树。">
+<meta name="theme-color" content="#05060a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="一棵为你点亮的圣诞树。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b12'/%3E%3Cpath d='M16 4l3.2 7.6L27 12.6l-5.8 5.1 1.8 8.1L16 21.4l-6.9 4.4 1.8-8.1L4.9 12.6l7.8-1z' fill='%23ffe6a3'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/core/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- 首屏：轻量，先给颜色和一句话，不等 3D -->
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-tree" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+  <p class="loader-text">正在点亮圣诞树…</p>
+</div>
+
+<!-- 3D 舞台 -->
+<div id="stage" aria-hidden="true">
+  <canvas id="webgl"></canvas>
+  <div id="fallback" hidden>
+    <svg viewBox="0 0 240 320" role="img" aria-label="圣诞树">
+      <defs>
+        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--c-accent2)"/>
+          <stop offset="1" stop-color="var(--c-accent)"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#fg)" stroke-width="2.2" stroke-linejoin="round" opacity=".9">
+        <path d="M120 26 L164 108 L76 108 Z"/>
+        <path d="M120 74 L178 172 L62 172 Z"/>
+        <path d="M120 130 L194 248 L46 248 Z"/>
+      </g>
+      <rect x="114" y="248" width="12" height="26" rx="3" fill="var(--c-accent)" opacity=".55"/>
+      <g fill="var(--c-accent2)">
+        <circle cx="120" cy="48" r="3.2"/><circle cx="104" cy="92" r="2.2"/><circle cx="140" cy="96" r="2.6"/>
+        <circle cx="92" cy="150" r="2.4"/><circle cx="126" cy="140" r="3"/><circle cx="156" cy="156" r="2.2"/>
+        <circle cx="76" cy="222" r="2.6"/><circle cx="112" cy="204" r="2.2"/><circle cx="150" cy="214" r="3"/>
+      </g>
+      <path d="M120 12 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="var(--c-accent2)"/>
+    </svg>
+    <p>当前设备已启用轻量模式</p>
+  </div>
+</div>
+
+<!-- 自定义背景图的压暗层：夹在 3D 舞台和 2D 特效之间 -->
+<div id="bg-dim" aria-hidden="true"></div>
+
+<!-- 2D 特效层：雪 / 爱心 / 烟花，独立于 WebGL，失败也不影响树 -->
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-star" aria-hidden="true">✦</span>
+      <span id="site-title">Merry Christmas</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="theme-btn" type="button" aria-expanded="false" aria-controls="theme-panel" title="切换风格">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="15" cy="9.5" r="1.4"/><circle cx="8.4" cy="15" r="1.4"/><circle cx="15.6" cy="15" r="1.4"/></svg>
+        <span class="sr">切换风格</span>
+      </button>
+      <button class="icon-btn" id="share-btn" type="button" title="分享这个页面">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>
+        <span class="sr">分享</span>
+      </button>
+      <button class="pill-btn" id="music-btn" type="button" aria-pressed="false">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="pill-text">开启音乐</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero" id="hero">
+      <figure class="polaroid" id="polaroid">
+        <img id="hero-img" alt="" decoding="async">
+        <div class="polaroid-empty" id="hero-empty">放一张你们的照片</div>
+        <figcaption id="hero-cap"></figcaption>
+      </figure>
+
+      <div class="hero-copy">
+        <p class="eyebrow" id="to-line"></p>
+        <h1 class="names" id="names"></h1>
+        <p class="message" id="message"></p>
+        <p class="signature" id="signature"></p>
+        <p class="date" id="date-line"></p>
+      </div>
+
+      <div class="countdown" id="countdown" hidden>
+        <span class="cd-title" id="cd-title">距离圣诞还有</span>
+        <ol class="cd-units">
+          <li><b id="cd-d">00</b><i>天</i></li>
+          <li><b id="cd-h">00</b><i>时</i></li>
+          <li><b id="cd-m">00</b><i>分</i></li>
+          <li><b id="cd-s">00</b><i>秒</i></li>
+        </ol>
+        <p class="cd-done" id="cd-done" hidden>圣诞快乐，愿你今晚笑得很甜。</p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn primary" id="gift-btn" type="button" hidden>
+          <span class="gift-ico" aria-hidden="true">🎁</span><span id="gift-label">打开惊喜</span>
+        </button>
+        <button class="btn ghost" id="gallery-btn" type="button" hidden>照片相册</button>
+      </div>
+
+      <p class="hint" id="hint">拖动旋转 · 点击圣诞树 · 滚轮缩放</p>
+    </section>
+
+    <div class="stage-note" aria-hidden="true">
+      <span>Merry</span><span>Christmas</span>
+    </div>
+  </main>
+</div>
+
+<!-- 主题切换面板（10 套模板） -->
+<div id="theme-panel" class="theme-panel" hidden>
+  <div class="tp-head">
+    <strong>选择风格</strong>
+    <button class="tp-close" id="tp-close" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="tp-grid" id="tp-grid"></div>
+  <p class="tp-note">客户看到的风格由 config.json 的 theme 决定</p>
+</div>
+
+<!-- 相册 -->
+<dialog class="modal" id="gallery-modal">
+  <div class="modal-head">
+    <h2>我们的照片</h2>
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="gallery" id="gallery-grid"></div>
+  </div>
+</dialog>
+
+<!-- 惊喜 -->
+<dialog class="modal modal-surprise" id="surprise-modal">
+  <div class="modal-head">
+    <h2 id="surprise-title">给你的惊喜</h2>
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+  </div>
+  <div class="modal-body">
+    <p class="surprise-note" id="surprise-note"></p>
+    <div class="gallery gallery-surprise" id="surprise-grid"></div>
+    <p class="surprise-foot" id="surprise-foot"></p>
+  </div>
+</dialog>
+
+<!-- 大图查看 -->
+<dialog class="lightbox" id="lightbox">
+  <button class="lb-close" type="button" data-close aria-label="关闭">×</button>
+  <img id="lb-img" alt="">
+  <p class="lb-cap" id="lb-cap"></p>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* file:// 守卫：ES Module 与 fetch 在 file:// 下会被 CORS 拦掉，与其让人对着黑屏，
+   不如直接说清原因和正确姿势。 */
+(function () {
+  if (location.protocol !== 'file:') return;
+  document.getElementById('loader').innerHTML =
+    '<div class="guard">' +
+    '<b>请用本地服务器或网址打开</b>' +
+    '<p>浏览器不允许从磁盘直接加载 3D 模块与配置（<code>file://</code>）。页面本身没有坏。</p>' +
+    '<p>在本机测试：在项目文件夹执行 <code>python -m http.server 8000</code>，再访问 <code>http://localhost:8000</code>。</p>' +
+    '</div>';
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

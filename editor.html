@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞树表白页 · 配置器</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎄</text></svg>">
+<link rel="stylesheet" href="./css/editor.css">
+</head>
+<body>
+
+<header class="ed-top">
+  <div class="ed-brand">✦ <b>圣诞树表白页</b> 配置器</div>
+
+  <div class="ed-order">
+    <label for="orderId">订单号</label>
+    <input id="orderId" data-path="meta.orderId" placeholder="client-001" spellcheck="false">
+  </div>
+
+  <div class="ed-actions">
+    <button class="btn ghost" id="btn-draft" data-short="保存" title="把当前配置和图片存到本机浏览器，刷新不丢">保存草稿</button>
+    <button class="btn" id="btn-import" data-short="导入" title="导入一份已有的 config.json">导入</button>
+    <button class="btn" id="btn-export" data-short="JSON" title="只导出 config.json（图片路径不变）">导出 JSON</button>
+    <button class="btn" id="btn-zip" data-short="ZIP" title="整站 + 配置 + 素材，解压即可部署">打包 ZIP</button>
+    <button class="btn primary" id="btn-html" data-short="生成 HTML" title="生成一个单文件 HTML，双击就能看，可以直接发给对方">生成单页 HTML</button>
+  </div>
+</header>
+
+<main class="ed-main">
+
+  <!-- ==================== 左：表单 ==================== -->
+  <aside class="ed-form" id="form">
+
+    <details class="sec" open>
+      <summary>主题风格</summary>
+      <div class="themes" id="themes"></div>
+      <p class="hint" style="margin-top:8px">改主题只换一套预设，渲染引擎不变，所以十套都很快。</p>
+    </details>
+
+    <details class="sec" open>
+      <summary>自定义配色</summary>
+      <p class="hint">选好主题后，这五个颜色可以直接改；留空就跟随主题。改的是页面底色、按钮、标题和高光。</p>
+
+      <div class="colors" id="custom-colors">
+        <label class="color-item">
+          <input type="color" data-path="custom.bg1" data-type="color" data-default="">
+          <span>页面底色</span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-path="custom.bg2" data-type="color" data-default="">
+          <span>底色渐变</span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-path="custom.accent" data-type="color" data-default="">
+          <span>主色（按钮）</span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-path="custom.accent2" data-type="color" data-default="">
+          <span>高光（标题）</span>
+        </label>
+        <label class="color-item">
+          <input type="color" data-path="custom.ink" data-type="color" data-default="">
+          <span>文字颜色</span>
+        </label>
+      </div>
+
+      <button class="btn ghost" id="btn-follow-theme" style="margin-top:10px">全部跟随主题</button>
+      <p class="hint">树和灯光的质感由主题决定；想要完全不同的树，换主题比调色更快。</p>
+    </details>
+
+    <details class="sec" open>
+      <summary>背景图</summary>
+      <p class="hint">换成自己的照片（夜景、雪地、房间都行），会自动铺满并轻微模糊，后面的树照常动。</p>
+
+      <div class="drop" id="drop-bg">
+        <b>点击或拖入背景图</b>
+        <small>横图最好看 · 自动裁成 16:9</small>
+      </div>
+      <div class="thumbs" id="thumb-bg"></div>
+
+      <div class="field" style="margin-top:10px">
+        <div class="field-label">模糊 <output id="bg-blur-out"></output></div>
+        <input type="range" min="0" max="1" step="0.02" data-path="background.blur" data-type="num" id="bg-blur-range">
+      </div>
+
+      <div class="field">
+        <div class="field-label">压暗（保证文字看得清） <output id="bg-dim-out"></output></div>
+        <input type="range" min="0" max="0.9" step="0.05" data-path="background.dim" data-type="num" id="bg-dim-range">
+      </div>
+
+      <button class="btn ghost" id="btn-bg-clear">移除背景图，用主题底色</button>
+    </details>
+
+    <details class="sec" open>
+      <summary>文案</summary>
+
+      <div class="field">
+        <label>送给谁</label>
+        <input class="input" data-path="couple.to" placeholder="亲爱的你">
+      </div>
+
+      <div class="field">
+        <div class="field-label">两个人的名字（显示成 大标题）</div>
+        <div class="row">
+          <input class="input" data-path="couple.names.0" placeholder="小明">
+          <input class="input" data-path="couple.names.1" placeholder="小红">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>想说的话</label>
+        <textarea class="textarea" data-path="couple.message" rows="3" placeholder="今年也想和你一起看雪……"></textarea>
+        <p class="hint">建议 60 字以内，手机上超过 3 行会省略。</p>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>署名</label>
+          <input class="input" data-path="couple.signature" placeholder="爱你的小明">
+        </div>
+        <div class="field">
+          <label>日期</label>
+          <input class="input" data-path="couple.date" placeholder="2026-12-25">
+        </div>
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" data-path="meta.showSignature" data-type="bool">
+        <span class="track"></span><span class="txt">显示署名</span>
+      </label>
+    </details>
+
+    <details class="sec" open>
+      <summary>照片</summary>
+
+      <div class="field">
+        <div class="field-label">封面（左侧拍立得）</div>
+        <div class="drop" id="drop-hero">
+          <b>点击或拖入封面照片</b>
+          <small>竖版最好看 · 自动压成 WebP</small>
+        </div>
+        <div class="thumbs" id="thumb-hero"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">挂树照片（最多 12 张，手机上显示 4 张）</div>
+        <div class="drop" id="drop-gallery">
+          <b>点击或拖入，可多选</b>
+          <small>长边压到 1000px，体积一般 40–90KB</small>
+        </div>
+        <div class="thumbs" id="thumb-gallery"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">惊喜照片（点「打开惊喜」后展示）</div>
+        <div class="drop" id="drop-surprise">
+          <b>点击或拖入</b>
+          <small>礼物盒 / 合照 / 手写卡片都行</small>
+        </div>
+        <div class="thumbs" id="thumb-surprise"></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>音乐</summary>
+
+      <div class="field">
+        <div class="field-label">背景音乐</div>
+        <div class="music-row">
+          <div class="drop" id="drop-music" style="flex:1">
+            <b>选择音频文件</b>
+            <small>mp3 / m4a / wav，建议 1MB 以内</small>
+          </div>
+          <button class="btn" id="btn-listen" title="试听当前音乐">试听</button>
+        </div>
+        <video id="audio-preview" style="display:none"></video>
+      </div>
+
+      <div class="field">
+        <label>曲名（音乐按钮上显示）</label>
+        <input class="input" data-path="music.title" placeholder="我们的歌">
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" data-path="music.autoplay" data-type="bool">
+        <span class="track"></span><span class="txt">尝试自动播放（多数手机浏览器会拦，等用户点一下更稳）</span>
+      </label>
+    </details>
+
+    <details class="sec">
+      <summary>倒计时</summary>
+
+      <label class="switch">
+        <input type="checkbox" data-path="countdown.enabled" data-type="bool">
+        <span class="track"></span><span class="txt">显示倒计时</span>
+      </label>
+
+      <div class="field" style="margin-top:6px">
+        <label>目标时间</label>
+        <input class="input" type="datetime-local" data-path="countdown.target" data-type="datetime">
+        <p class="hint">留空 = 自动取今年（过了 12/25 则明年）12 月 25 日 0 点。</p>
+      </div>
+
+      <div class="field">
+        <label>标题文案</label>
+        <input class="input" data-path="countdown.title" placeholder="距离圣诞还有">
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>特效</summary>
+
+      <label class="switch">
+        <input type="checkbox" data-path="effects.snow.enabled" data-type="bool">
+        <span class="track"></span><span class="txt">飘雪</span>
+      </label>
+
+      <div class="field">
+        <div class="range-head"><span>雪量</span><b id="snow-val">0.6</b></div>
+        <input type="range" min="0" max="1" step="0.05" data-path="effects.snow.intensity" data-type="num" id="snow-range">
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" data-path="effects.particles.enabled" data-type="bool">
+        <span class="track"></span><span class="txt">氛围粒子</span>
+      </label>
+
+      <div class="row">
+        <div class="field">
+          <label>类型</label>
+          <select class="select" data-path="effects.particles.type">
+            <option value="firework">烟花</option>
+            <option value="heart">爱心</option>
+            <option value="stardust">星尘</option>
+            <option value="bokeh">光斑</option>
+            <option value="firefly">萤火</option>
+            <option value="snowflake">雪花</option>
+            <option value="planet">星球</option>
+            <option value="neon">霓虹</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>颜色</label>
+          <input class="input" type="color" data-path="effects.particles.color" data-type="color" style="padding:3px;height:36px">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="range-head"><span>密度</span><b id="density-val">46</b></div>
+        <input type="range" min="0" max="120" step="1" data-path="effects.particles.density" data-type="num" id="density-range">
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>惊喜彩蛋</summary>
+
+      <label class="switch">
+        <input type="checkbox" data-path="surprise.enabled" data-type="bool">
+        <span class="track"></span><span class="txt">开启惊喜</span>
+      </label>
+
+      <div class="field">
+        <label>怎么触发</label>
+        <select class="select" data-path="surprise.trigger">
+          <option value="gift">点「打开惊喜」按钮</option>
+          <option value="tree">点圣诞树</option>
+          <option value="star">点树顶星星</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>标题</label>
+        <input class="input" data-path="surprise.title" placeholder="给你的惊喜">
+      </div>
+
+      <div class="field">
+        <label>正文</label>
+        <textarea class="textarea" data-path="surprise.note" rows="2" placeholder="其实还有一句话想说……"></textarea>
+      </div>
+
+      <div class="field">
+        <label>落款</label>
+        <input class="input" data-path="surprise.foot" placeholder="Merry Christmas">
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>页面设置</summary>
+
+      <div class="field">
+        <label>浏览器标题</label>
+        <input class="input" data-path="meta.siteTitle" placeholder="Merry Christmas">
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" data-path="meta.allowThemeSwitch" data-type="bool">
+        <span class="track"></span><span class="txt">允许访客自己换主题（右上角调色盘）</span>
+      </label>
+
+      <div class="field" style="margin-top:10px">
+        <label>其它</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="btn-reset">恢复默认值</button>
+          <button class="btn" id="btn-clear-draft">清空草稿</button>
+        </div>
+        <p class="hint">草稿存在这台电脑的浏览器里，不会上传到任何服务器。</p>
+      </div>
+    </details>
+
+  </aside>
+
+  <!-- ==================== 右：实时预览 ==================== -->
+  <section class="ed-preview">
+    <div class="ed-pv-bar">
+      <div class="seg" id="seg-device">
+        <button data-dev="desktop" class="on">桌面</button>
+        <button data-dev="mobile">手机</button>
+      </div>
+      <span class="ed-status" id="status"><i></i><span>等待预览…</span></span>
+      <a id="open-new" href="./index.html" target="_blank" rel="noopener">新窗口打开 ↗</a>
+    </div>
+    <div class="ed-pv-wrap" id="pvWrap">
+      <iframe id="pv" src="./index.html?preview=1" title="实时预览" allow="autoplay"></iframe>
+    </div>
+  </section>
+
+</main>
+
+<div class="ed-toast" id="toast"></div>
+
+<!-- 窄屏：底部两个大 tab，在「编辑」和「预览」之间切 -->
+<nav class="ed-tabs" id="edTabs" aria-label="切换编辑与预览">
+  <button type="button" data-tab="form" class="on"><span>✎</span>编辑</button>
+  <button type="button" data-tab="preview"><span>◉</span>预览</button>
+  <button type="button" data-tab="save" class="is-action"><span>⤓</span>生成</button>
+</nav>
+
+<input type="file" id="file-hero" accept="image/*" hidden>
+<input type="file" id="file-gallery" accept="image/*" multiple hidden>
+<input type="file" id="file-surprise" accept="image/*" multiple hidden>
+<input type="file" id="file-bg" accept="image/*" hidden>
+<input type="file" id="file-music" accept="audio/*" hidden>
+<input type="file" id="file-import" accept="application/json,.json" hidden>
+
+<script type="module" src="./js/editor/editor.js"></script>
+</body>
+</html>
